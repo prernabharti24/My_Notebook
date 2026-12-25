@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: my_notebook_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: my_notebook
+      MYSQL_USER: notebook_user
+      MYSQL_PASSWORD: notebook_dev_password
+      MYSQL_ROOT_PASSWORD: notebook_root_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pnotebook_root_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  mysql_data:

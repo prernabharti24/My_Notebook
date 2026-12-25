@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #FAF8F5;
+    color: #0F172A;
+  }
+
+  .dark body {
+    background-color: #0B0F19;
+    color: #F1F5F9;
+  }
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+/* TipTap rich-text editor styles */
+.ProseMirror {
+  outline: none;
+  min-height: 420px;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #94a3b8;
+  pointer-events: none;
+  height: 0;
+}
+
+.ProseMirror mark {
+  background-color: #fef08a;
+  color: #0f172a;
+  border-radius: 0.25rem;
+  padding: 0.05rem 0.2rem;
+}
+
+.dark .ProseMirror mark {
+  background-color: rgba(250, 204, 21, 0.35);
+  color: #fef9c3;
+}
