@@ -19,5 +19,38 @@ services:
       timeout: 5s
       retries: 15
 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: my_notebook_backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: mysql+pymysql://notebook_user:notebook_dev_password@mysql:3306/my_notebook
+      UPLOAD_DIR: /app/uploads
+      FRONTEND_ORIGIN: http://localhost:5174
+      ALLOWED_ORIGINS: http://localhost:5174,http://127.0.0.1:5174
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: my_notebook_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "5174:80"
+
 volumes:
   mysql_data:

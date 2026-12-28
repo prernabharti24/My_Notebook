@@ -56,7 +56,38 @@ My_Notebook/
 
 ---
 
-## Local Setup & Execution Commands
+## Quick Start with Docker Compose (Recommended)
+
+Run the entire stack (**MySQL 8.0**, **FastAPI Backend**, and **React + Nginx Frontend**) with one command:
+
+```powershell
+docker compose up --build
+```
+
+*(Run `docker compose up --build -d` for detached background mode.)*
+
+Check running containers and port mappings:
+
+```powershell
+docker compose ps
+```
+
+Stop containers (preserves MySQL data and uploaded files):
+
+```powershell
+docker compose down
+```
+
+- **Frontend App:** `http://localhost:5174`
+- **Backend API:** `http://localhost:8001`
+- **Backend Health Check:** `http://localhost:8001/api/health`
+- **Backend API Docs (Swagger UI):** `http://localhost:8001/docs`
+
+*(Ports `5174` and `8001` are mapped to avoid conflicts with services on `5173` and `8000`.)*
+
+---
+
+## Local Setup & Execution Commands (Without Docker for App Servers)
 
 ### 1. Start MySQL 8.0
 
