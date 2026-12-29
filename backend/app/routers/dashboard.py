@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.database import get_db
 from app.models.document import Document
 from app.models.favourite import Favourite
@@ -223,5 +224,5 @@ def get_dashboard(
         total_folders=total_folders,
         total_notes=total_notes,
         storage_used_bytes=int(storage_used),
-        storage_limit_bytes=2 * 1024 * 1024 * 1024,  # 2 GB local quota indicator
+        storage_limit_bytes=get_settings().storage_limit_bytes,
     )

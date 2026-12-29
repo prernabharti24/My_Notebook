@@ -100,9 +100,7 @@ export function AppLayout() {
               className="mx-auto"
               title="MY NOTEBOOK"
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-                MN
-              </div>
+              <Logo size="md" showText={false} />
             </NavLink>
           )}
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { KeyRound, LogOut, Moon, Sun, User as UserIcon } from "lucide-react";
+import { Eye, EyeOff, KeyRound, LogOut, Moon, Sun, User as UserIcon } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useTheme } from "../contexts/ThemeContext";
 import { useToast } from "../contexts/ToastContext";
@@ -29,6 +29,9 @@ export function SettingsPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [changingPw, setChangingPw] = useState(false);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -197,43 +200,60 @@ export function SettingsPage() {
         </div>
 
         <form onSubmit={handleChangePassword} className="space-y-4 max-w-md">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Current Password
-            </label>
-            <input
-              type="password"
-              required
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              New Password
-            </label>
-            <input
-              type="password"
-              required
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="8+ chars, upper, lower, digit"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Confirm New Password
-            </label>
-            <input
-              type="password"
-              required
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
-            />
-          </div>
+          {[
+            {
+              label: "Current Password",
+              value: currentPassword,
+              onChange: setCurrentPassword,
+              visible: showCurrentPassword,
+              toggle: () => setShowCurrentPassword((s) => !s),
+              placeholder: undefined,
+            },
+            {
+              label: "New Password",
+              value: newPassword,
+              onChange: setNewPassword,
+              visible: showNewPassword,
+              toggle: () => setShowNewPassword((s) => !s),
+              placeholder: "8+ chars, upper, lower, digit",
+            },
+            {
+              label: "Confirm New Password",
+              value: confirmPassword,
+              onChange: setConfirmPassword,
+              visible: showConfirmPassword,
+              toggle: () => setShowConfirmPassword((s) => !s),
+              placeholder: undefined,
+            },
+          ].map((field) => (
+            <div key={field.label}>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                {field.label}
+              </label>
+              <div className="relative">
+                <input
+                  type={field.visible ? "text" : "password"}
+                  required
+                  value={field.value}
+                  onChange={(e) => field.onChange(e.target.value)}
+                  placeholder={field.placeholder}
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-navy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/40"
+                />
+                <button
+                  type="button"
+                  onClick={field.toggle}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  aria-label={field.visible ? `Hide ${field.label.toLowerCase()}` : `Show ${field.label.toLowerCase()}`}
+                >
+                  {field.visible ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+          ))}
           <button
             type="submit"
             disabled={changingPw}

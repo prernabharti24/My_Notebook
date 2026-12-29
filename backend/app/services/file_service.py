@@ -1,6 +1,7 @@
 from typing import Optional
 
 from fastapi import HTTPException, UploadFile, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -143,9 +144,8 @@ async def upload_documents(
             detail="Please provide at least one file to upload.",
         )
 
-    storage = get_storage_backend()
-    created_docs: list[Document] = []
-
+    validated_uploads: list[tuple[str, str, str, bytes]] = []
+    incoming_bytes = 0
     for upload in files:
         raw = await upload.read()
         clean_name, ext, canonical_mime = validate_upload_file(
@@ -154,6 +154,28 @@ async def upload_documents(
             raw,
             settings.max_upload_bytes,
         )
+        validated_uploads.append((clean_name, ext, canonical_mime, raw))
+        incoming_bytes += len(raw)
+
+    current_used = (
+        db.query(func.coalesce(func.sum(Document.file_size), 0))
+        .filter(Document.user_id == user_id)
+        .scalar()
+        or 0
+    )
+    if int(current_used) + incoming_bytes > settings.storage_limit_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=(
+                f"Storage limit of {settings.STORAGE_LIMIT_GB} GB exceeded. "
+                "Permanently delete files from Trash to free up space."
+            ),
+        )
+
+    storage = get_storage_backend()
+    created_docs: list[Document] = []
+
+    for clean_name, ext, canonical_mime, raw in validated_uploads:
         stored_filename, rel_path = storage.save_bytes(user_id, ext, raw)
         doc = Document(
             user_id=user_id,

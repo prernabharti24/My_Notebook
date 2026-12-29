@@ -43,6 +43,17 @@ app.include_router(favourites.router)
 app.include_router(trash.router)
 
 
+@app.get("/", tags=["Health"])
+def root():
+    return {
+        "app": settings.APP_NAME,
+        "status": "running",
+        "health": "/api/health",
+        "docs": "/docs",
+        "redoc": "/redoc",
+    }
+
+
 @app.get("/api/health", tags=["Health"])
 def health_check():
     with engine.connect() as conn:

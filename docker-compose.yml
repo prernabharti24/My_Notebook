@@ -4,17 +4,19 @@ services:
     container_name: my_notebook_mysql
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: my_notebook
-      MYSQL_USER: notebook_user
-      MYSQL_PASSWORD: notebook_dev_password
-      MYSQL_ROOT_PASSWORD: notebook_root_password
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     ports:
-      - "3307:3306"
+      - "${MYSQL_PORT:-3307}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    networks:
+      - notebook_network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pnotebook_root_password"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 5s
       timeout: 5s
       retries: 15
@@ -29,16 +31,27 @@ services:
       mysql:
         condition: service_healthy
     env_file:
-      - ./backend/.env
+      - path: ./backend/.env
+        required: false
     environment:
-      DATABASE_URL: mysql+pymysql://notebook_user:notebook_dev_password@mysql:3306/my_notebook
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
       UPLOAD_DIR: /app/uploads
-      FRONTEND_ORIGIN: http://localhost:5174
-      ALLOWED_ORIGINS: http://localhost:5174,http://127.0.0.1:5174
+      BACKEND_PORT: "8001"
+      PUBLIC_BACKEND_PORT: "${BACKEND_PORT:-8001}"
+      FRONTEND_ORIGIN: http://localhost:${FRONTEND_PORT:-5174}
+      ALLOWED_ORIGINS: http://localhost:${FRONTEND_PORT:-5174},http://127.0.0.1:${FRONTEND_PORT:-5174}
     ports:
-      - "8001:8001"
+      - "${BACKEND_PORT:-8001}:8001"
     volumes:
       - ./backend/uploads:/app/uploads
+    networks:
+      - notebook_network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
 
   frontend:
     build:
@@ -49,8 +62,23 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    environment:
+      FRONTEND_PORT: "${FRONTEND_PORT:-5174}"
+      BACKEND_PORT: "${BACKEND_PORT:-8001}"
     ports:
-      - "5174:80"
+      - "${FRONTEND_PORT:-5174}:80"
+    networks:
+      - notebook_network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+networks:
+  notebook_network:
+    driver: bridge
 
 volumes:
   mysql_data:

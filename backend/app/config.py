@@ -30,12 +30,13 @@ class Settings(BaseSettings):
 
     COOKIE_SECURE: bool = False
     COOKIE_SAMESITE: str = "lax"
-    FRONTEND_ORIGIN: str = "http://localhost:5173"
-    ALLOWED_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    FRONTEND_ORIGIN: str = "http://localhost:5174"
+    ALLOWED_ORIGINS: str = "http://localhost:5174,http://127.0.0.1:5174"
 
     STORAGE_BACKEND: str = "local"
     UPLOAD_DIR: str = "uploads"
     MAX_UPLOAD_SIZE_MB: int = 25
+    STORAGE_LIMIT_GB: int = 5
 
     @property
     def cors_origins(self) -> list[str]:
@@ -52,6 +53,10 @@ class Settings(BaseSettings):
     @property
     def max_upload_bytes(self) -> int:
         return self.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+
+    @property
+    def storage_limit_bytes(self) -> int:
+        return self.STORAGE_LIMIT_GB * 1024 * 1024 * 1024
 
 
 @lru_cache
